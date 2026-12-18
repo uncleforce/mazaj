@@ -91,3 +91,59 @@ mazaj comes with four teas ready to use:
 | green | 3 | 80 |
 | white | 4 | 85 |
 | karak | 5 | 100 |
+
+## Notifications on macOS
+
+On macOS, notifications from mazaj appear under **Script Editor**.
+
+If you don't see them, go to System Settings → Notifications → Script Editor and
+enable notifications.
+
+## Development
+
+First, clone the repository and create a virtual environment:
+
+```bash
+git clone https://github.com/uncleforce/mazaj.git
+cd mazaj
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install mazaj with its development dependencies:
+
+```bash
+pip install -e ".[dev]"
+```
+
+The `-e` option installs mazaj in editable mode, so changes to the source code are
+available without reinstalling the package. The `[dev]` extra also installs the
+development dependencies, including pytest.
+
+Run the tests with:
+
+```bash
+pytest
+```
+
+To regenerate the demo screenshots and GIF (the GIF requires
+[vhs](https://github.com/charmbracelet/vhs)):
+
+```bash
+python scripts/make_screenshots.py
+vhs docs/demo.tape
+```
+
+## Roadmap
+
+A few things I'd like to add to mazaj:
+
+- [ ] Add custom teas with `mazaj add`
+- [ ] Show brewing statistics with `mazaj stats`
+- [ ] Support different tea strength levels
+- [ ] Support Arabic and English
+- [ ] Publish mazaj on PyPI
+
+## License
+
+mazaj is licensed under the [MIT License](LICENSE).
