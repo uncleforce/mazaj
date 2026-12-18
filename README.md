@@ -83,13 +83,12 @@ mazaj start --help
 
 ## Teas
 
-mazaj comes with four teas ready to use:
+mazaj comes with three teas ready to use:
 
 | Tea | Minutes | Water (°C) |
 |---|---:|---:|
 | black | 4 | 100 |
 | green | 3 | 80 |
-| white | 4 | 85 |
 | karak | 5 | 100 |
 
 ## Notifications on macOS

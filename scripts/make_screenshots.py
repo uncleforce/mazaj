@@ -1,13 +1,3 @@
-"""Regenerate the terminal screenshots used in the README.
-
-Run from the project root, inside the virtual environment:
-
-    python scripts/make_screenshots.py
-
-It runs the real mazaj commands, records what they print with rich, and
-saves each recording as an SVG image in docs/images/.
-"""
-
 import io
 from pathlib import Path
 
@@ -21,8 +11,6 @@ OUT_DIR = Path(__file__).resolve().parent.parent / "docs" / "images"
 
 
 def recording_console() -> Console:
-    # record=True keeps everything printed so we can export it.
-    # file=StringIO stops it from also printing to your real terminal.
     return Console(record=True, width=64, file=io.StringIO())
 
 
@@ -35,13 +23,13 @@ def save(console: Console, filename: str, title: str) -> None:
 def shot_list() -> None:
     console = recording_console()
     console.print("[dim]$[/dim] mazaj list")
-    cli.console = console  # make the real command print into our recorder
+    cli.console = console
     cli.list_teas()
     save(console, "list.svg", "mazaj list")
 
 
 class _Pause(Exception):
-    """Raised by the fake sleep to freeze the countdown halfway through."""
+    pass
 
 
 def shot_brewing() -> None:
@@ -54,8 +42,6 @@ def shot_brewing() -> None:
     def sleep_then_pause(_seconds: float) -> None:
         nonlocal seconds_slept
         seconds_slept += 1
-        # Stop on the 72nd sleep. The bar was last updated after 71 seconds,
-        # so the picture shows about 40% done with 01:49 left.
         if seconds_slept == 72:
             raise _Pause
 
@@ -76,7 +62,7 @@ def shot_ready() -> None:
     cli.countdown = lambda total, desc, console: countdown(
         total, desc, console=console, sleep=lambda _seconds: None
     )
-    cli.alert = lambda title, message: None  # no real sound or notification
+    cli.alert = lambda title, message: None
     cli.start("karak", None)
     save(console, "ready.svg", "mazaj start karak")
 

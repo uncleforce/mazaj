@@ -1,8 +1,3 @@
-"""Tests that run mazaj commands the way a user would, through CliRunner.
-
-The real countdown and alert are replaced with fakes, so `start` finishes
-instantly and makes no sound."""
-
 import pytest
 from typer.testing import CliRunner
 
@@ -13,7 +8,6 @@ runner = CliRunner()
 
 @pytest.fixture
 def fake_timer(monkeypatch):
-    """Replace countdown and alert in cli.py, and record how they were called."""
     calls = {"countdown": [], "alert": []}
 
     def fake_countdown(total_seconds, description, console=None):
@@ -22,7 +16,6 @@ def fake_timer(monkeypatch):
     def fake_alert(title, message):
         calls["alert"].append(message)
 
-    # Patch the names inside mazaj.cli, because that is where start() looks them up.
     monkeypatch.setattr(cli, "countdown", fake_countdown)
     monkeypatch.setattr(cli, "alert", fake_alert)
     return calls
@@ -38,7 +31,7 @@ def test_no_args_shows_help():
 def test_list_shows_all_teas():
     result = runner.invoke(cli.app, ["list"])
     assert result.exit_code == 0
-    for name in ["black", "green", "white", "karak"]:
+    for name in ["black", "green", "karak"]:
         assert name in result.output
 
 
@@ -61,7 +54,7 @@ def test_start_unknown_tea(fake_timer):
     result = runner.invoke(cli.app, ["start", "coffee"])
     assert result.exit_code == 1
     assert "Unknown tea" in result.output
-    assert fake_timer["countdown"] == []  # never started
+    assert fake_timer["countdown"] == []
 
 
 def test_start_rejects_zero_minutes(fake_timer):
@@ -78,4 +71,4 @@ def test_ctrl_c_stops_without_alert(monkeypatch, fake_timer):
     result = runner.invoke(cli.app, ["start", "karak"])
     assert result.exit_code == 130
     assert "Timer stopped" in result.output
-    assert fake_timer["alert"] == []  # no "ready" alert for an unfinished tea
+    assert fake_timer["alert"] == []

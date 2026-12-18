@@ -15,7 +15,6 @@ def test_countdown_sleeps_once_per_second():
     def fake_sleep(seconds):
         calls.append(seconds)
 
-    # A Console that writes nowhere visible, so the test output stays clean.
     quiet = Console(quiet=True)
     countdown(5, "Testing", console=quiet, sleep=fake_sleep)
 

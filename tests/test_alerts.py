@@ -1,6 +1,3 @@
-"""Alert tests. None of these play a real sound or show a real notification:
-monkeypatch swaps the real tools for fakes during each test."""
-
 import subprocess
 
 from mazaj import alerts
@@ -36,7 +33,6 @@ def test_notify_falls_back_to_osascript_on_mac(monkeypatch):
     monkeypatch.setattr(alerts.subprocess, "run", lambda cmd, **kw: calls.append(cmd))
 
     assert alerts.notify("mazaj", 'Tea "ready"') is True
-    # Title and message are passed as separate arguments at the end.
     assert calls[0][0] == "osascript"
     assert calls[0][-2:] == ["mazaj", 'Tea "ready"']
 
@@ -50,7 +46,7 @@ def test_notify_returns_false_when_nothing_works(monkeypatch):
 def test_alert_never_raises_when_everything_fails(monkeypatch):
     monkeypatch.setattr(alerts.sys, "platform", "darwin")
     monkeypatch.setattr(alerts.subprocess, "run", _broken_run)
-    alerts.alert("mazaj", "ready")  # passing means: no exception
+    alerts.alert("mazaj", "ready")
 
 
 def test_osascript_failure_returns_false(monkeypatch):

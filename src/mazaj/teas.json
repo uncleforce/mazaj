@@ -1,6 +1,5 @@
 [
   { "name": "black", "minutes": 4, "temperature": 100 },
   { "name": "green", "minutes": 3, "temperature": 80 },
-  { "name": "white", "minutes": 4, "temperature": 85 },
   { "name": "karak", "minutes": 5, "temperature": 100 }
 ]
