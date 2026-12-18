@@ -74,6 +74,8 @@ A few things worth knowing:
 - If you enter an unknown tea, mazaj shows you the available options.
 - Press `Ctrl+C` to stop the timer.
 
+You can also add and remove your own teas. See [Your own teas](#your-own-teas).
+
 For more options, check the help commands:
 
 ```bash
@@ -90,6 +92,50 @@ mazaj comes with three teas ready to use:
 | black | 4 | 100 |
 | green | 3 | 80 |
 | karak | 5 | 100 |
+
+## Your own teas
+
+You can add your own teas to mazaj and set the brewing time and water temperature.
+
+```bash
+mazaj add mint 3 90
+mazaj add sage 4
+```
+
+The temperature is optional and defaults to 100°C.
+
+Adding a tea with an existing name updates it. You can even replace a built-in tea
+with your own settings. Want stronger karak? Give it more time:
+
+```bash
+mazaj add karak 7
+```
+
+To remove a tea:
+
+```bash
+mazaj remove mint
+```
+
+This removes your custom tea. If you replaced a built-in tea, removing your version
+restores the original settings. Built-in teas cannot be deleted.
+
+Tea names can use English letters, numbers, and hyphens. Names are automatically
+converted to lowercase.
+
+You can see where each tea comes from in `mazaj list`:
+
+- `built-in`: Comes with mazaj
+- `yours`: Added by you
+- `yours (replaces built-in)`: Your version of a built-in tea
+
+Your custom teas are saved locally:
+
+| System  | Location                                        |
+| ------- | ----------------------------------------------- |
+| macOS   | `~/Library/Application Support/mazaj/teas.json` |
+| Linux   | `~/.config/mazaj/teas.json`                     |
+| Windows | `%APPDATA%\mazaj\teas.json`                     |
 
 ## Notifications on macOS
 
@@ -137,7 +183,7 @@ vhs docs/demo.tape
 
 A few things I'd like to add to mazaj:
 
-- [ ] Add custom teas with `mazaj add`
+- [x] Add custom teas with `mazaj add`
 - [ ] Show brewing statistics with `mazaj stats`
 - [ ] Support different tea strength levels
 - [ ] Support Arabic and English
