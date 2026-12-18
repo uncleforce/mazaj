@@ -72,3 +72,45 @@ def test_ctrl_c_stops_without_alert(monkeypatch, fake_timer):
     assert result.exit_code == 130
     assert "Timer stopped" in result.output
     assert fake_timer["alert"] == []
+
+
+def test_add_then_list_shows_new_tea():
+    result = runner.invoke(cli.app, ["add", "mint", "3", "90"])
+    assert result.exit_code == 0
+    assert "Added mint: 3 min at 90°C." in result.output
+    assert "mint" in runner.invoke(cli.app, ["list"]).output
+
+
+def test_add_without_temperature_uses_100():
+    result = runner.invoke(cli.app, ["add", "mint", "3"])
+    assert result.exit_code == 0
+    assert "100°C" in result.output
+
+
+def test_add_existing_user_tea_says_updated():
+    runner.invoke(cli.app, ["add", "mint", "3"])
+    result = runner.invoke(cli.app, ["add", "mint", "4"])
+    assert "Updated mint: 4 min" in result.output
+
+
+def test_add_over_builtin_tea_says_it_replaces_it(fake_timer):
+    result = runner.invoke(cli.app, ["add", "karak", "7"])
+    assert "replaces the built-in karak" in result.output
+    runner.invoke(cli.app, ["start", "karak"])
+    assert fake_timer["countdown"] == [7 * 60]
+
+
+def test_add_bad_name_fails():
+    result = runner.invoke(cli.app, ["add", "mint tea", "3"])
+    assert result.exit_code == 1
+    assert "English letters" in result.output
+
+
+def test_broken_user_file_shows_clear_error(user_teas_file, monkeypatch, capsys):
+    user_teas_file.parent.mkdir(parents=True)
+    user_teas_file.write_text("not json")
+    monkeypatch.setattr("sys.argv", ["mazaj", "list"])
+    with pytest.raises(SystemExit) as exit_info:
+        cli.run()
+    assert exit_info.value.code == 1
+    assert "Could not read your teas file" in capsys.readouterr().err

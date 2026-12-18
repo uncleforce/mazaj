@@ -5,7 +5,14 @@ from rich.console import Console
 from rich.table import Table
 
 from mazaj.alerts import alert
-from mazaj.teas import get_tea, load_teas
+from mazaj.teas import (
+    TeaFileError,
+    add_tea,
+    get_tea,
+    load_builtin_teas,
+    load_teas,
+    load_user_teas,
+)
 from mazaj.timer import countdown
 
 app = typer.Typer(
@@ -67,3 +74,40 @@ def start(
 
     console.print(f"[green]Your {found.name} tea is ready! 🍵[/green]")
     alert("mazaj", f"Your {found.name} tea is ready! 🍵")
+
+
+@app.command()
+def add(
+    name: Annotated[str, typer.Argument(help="Name of the tea, e.g. mint.")],
+    minutes: Annotated[float, typer.Argument(help="Brewing time in minutes.")],
+    temperature: Annotated[
+        int, typer.Argument(help="Water temperature in °C.")
+    ] = 100,
+) -> None:
+    """Add your own tea, or change one."""
+    key = name.strip().lower()
+    was_builtin = key in load_builtin_teas()
+    was_yours = key in load_user_teas()
+
+    try:
+        tea = add_tea(name, minutes, temperature)
+    except ValueError as error:
+        err_console.print(f"[red]{error}[/red]")
+        raise typer.Exit(code=1)
+
+    details = f"{tea.name}: {tea.minutes:g} min at {tea.temperature}°C."
+    if was_yours:
+        console.print(f"[green]Updated[/green] {details}")
+    elif was_builtin:
+        console.print(f"[green]Added[/green] {details} It replaces the built-in {tea.name}.")
+    else:
+        console.print(f"[green]Added[/green] {details}")
+
+
+def run() -> None:
+    try:
+        app()
+    except TeaFileError as error:
+        err_console.print(f"[red]{error}[/red]", soft_wrap=True)
+        err_console.print("Fix the file or delete it to start over.")
+        raise SystemExit(1)
