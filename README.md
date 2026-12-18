@@ -18,3 +18,76 @@ notification when it's ready. It also tells you how hot the water should be.
 The name "mazaj" (مزاج) means "mood" in Arabic. It's a good fit because tea and
 mood go together. Sometimes, a good cup of tea is all you need to make your
 break a little better.
+
+## Installation
+
+You'll need Python 3.10 or newer.
+
+Clone the repository, create a virtual environment, and install mazaj:
+
+```bash
+git clone https://github.com/uncleforce/mazaj.git
+cd mazaj
+python3 -m venv .venv
+source .venv/bin/activate
+pip install .
+```
+
+On Windows, activate the environment with `.venv\Scripts\activate` instead.
+
+The `mazaj` command works while the virtual environment is active. If you open a
+new terminal, activate it again first.
+
+To make sure everything works, run:
+
+```bash
+mazaj --help
+```
+
+## Usage
+
+List the available teas:
+
+```bash
+mazaj list
+```
+
+Start a timer:
+
+```bash
+mazaj start black
+```
+
+You can also change the brewing time for a single run (or use `-m 2` for short):
+
+```bash
+mazaj start green --minutes 2
+```
+
+While the timer is running, mazaj shows a countdown with a progress bar. When it's
+done, you'll hear a sound and get a notification.
+
+A few things worth knowing:
+
+- Tea names are case-insensitive, so `Karak` and `karak` work the same way.
+- You can use decimal minutes, like `-m 2.5`.
+- If you enter an unknown tea, mazaj shows you the available options.
+- Press `Ctrl+C` to stop the timer.
+
+For more options, check the help commands:
+
+```bash
+mazaj --help
+mazaj start --help
+```
+
+## Teas
+
+mazaj comes with four teas ready to use:
+
+| Tea | Minutes | Water (°C) |
+|---|---:|---:|
+| black | 4 | 100 |
+| green | 3 | 80 |
+| white | 4 | 85 |
+| karak | 5 | 100 |
