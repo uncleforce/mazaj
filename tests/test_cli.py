@@ -140,3 +140,23 @@ def test_remove_unknown_fails():
     result = runner.invoke(cli.app, ["remove", "coffee"])
     assert result.exit_code == 1
     assert "No tea named coffee." in result.output
+
+
+def _row(output, name):
+    return next(line for line in output.splitlines() if f" {name} " in line)
+
+
+def test_list_marks_builtin_teas():
+    output = runner.invoke(cli.app, ["list"]).output
+    assert "Source" in output
+    assert "built-in" in _row(output, "black")
+
+
+def test_list_marks_your_teas():
+    runner.invoke(cli.app, ["add", "mint", "3"])
+    runner.invoke(cli.app, ["add", "karak", "7"])
+    output = runner.invoke(cli.app, ["list"]).output
+    assert "yours" in _row(output, "mint")
+    assert "replaces built-in" not in _row(output, "mint")
+    assert "yours (replaces built-in)" in _row(output, "karak")
+    assert "built-in" in _row(output, "green")

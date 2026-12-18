@@ -36,11 +36,27 @@ def list_teas() -> None:
     table.add_column("Tea", style="bold")
     table.add_column("Minutes", justify="right")
     table.add_column("Water (°C)", justify="right")
+    table.add_column("Source")
 
-    for tea in load_teas().values():
-        table.add_row(tea.name, f"{tea.minutes:g}", str(tea.temperature))
+    builtin = load_builtin_teas()
+    yours = load_user_teas()
+    for tea in {**builtin, **yours}.values():
+        table.add_row(
+            tea.name,
+            f"{tea.minutes:g}",
+            str(tea.temperature),
+            _source(tea.name, builtin, yours),
+        )
 
     console.print(table)
+
+
+def _source(name: str, builtin: dict, yours: dict) -> str:
+    if name not in yours:
+        return "built-in"
+    if name in builtin:
+        return "[cyan]yours[/cyan] (replaces built-in)"
+    return "[cyan]yours[/cyan]"
 
 
 @app.command()
