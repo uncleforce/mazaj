@@ -17,6 +17,9 @@ dependencies = [
     "plyer>=2.1",
 ]
 
+[project.scripts]
+mazaj = "mazaj.cli:app"
+
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
