@@ -6,6 +6,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from mazaj.alerts import alert
 from mazaj.teas import get_tea, load_teas
 from mazaj.timer import countdown
 
@@ -75,3 +76,4 @@ def start(
         raise typer.Exit(code=130)
 
     console.print(f"[green]Your {found.name} tea is ready! 🍵[/green]")
+    alert("mazaj", f"Your {found.name} tea is ready! 🍵")
