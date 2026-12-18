@@ -1,10 +1,11 @@
 import io
+import tempfile
 from pathlib import Path
 
 from rich.console import Console
 from rich.terminal_theme import MONOKAI
 
-from mazaj import cli
+from mazaj import cli, teas
 from mazaj.timer import countdown
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "docs" / "images"
@@ -68,6 +69,8 @@ def shot_ready() -> None:
 
 
 if __name__ == "__main__":
+    empty_dir = Path(tempfile.mkdtemp())
+    teas.user_teas_path = lambda: empty_dir / "teas.json"
     shot_list()
     shot_brewing()
     shot_ready()
