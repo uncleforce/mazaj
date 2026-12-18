@@ -114,3 +114,29 @@ def test_broken_user_file_shows_clear_error(user_teas_file, monkeypatch, capsys)
         cli.run()
     assert exit_info.value.code == 1
     assert "Could not read your teas file" in capsys.readouterr().err
+
+
+def test_remove_added_tea():
+    runner.invoke(cli.app, ["add", "mint", "3"])
+    result = runner.invoke(cli.app, ["remove", "mint"])
+    assert result.exit_code == 0
+    assert "Removed mint." in result.output
+    assert "mint" not in runner.invoke(cli.app, ["list"]).output
+
+
+def test_remove_override_says_builtin_is_back():
+    runner.invoke(cli.app, ["add", "karak", "7"])
+    result = runner.invoke(cli.app, ["remove", "karak"])
+    assert "The built-in karak is back: 5 min at 100°C." in result.output
+
+
+def test_remove_builtin_fails():
+    result = runner.invoke(cli.app, ["remove", "green"])
+    assert result.exit_code == 1
+    assert "built-in tea" in result.output
+
+
+def test_remove_unknown_fails():
+    result = runner.invoke(cli.app, ["remove", "coffee"])
+    assert result.exit_code == 1
+    assert "No tea named coffee." in result.output

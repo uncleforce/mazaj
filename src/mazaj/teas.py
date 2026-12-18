@@ -74,3 +74,16 @@ def add_tea(name: str, minutes: float, temperature: int = 100) -> Tea:
     teas[name] = tea
     save_user_teas(teas)
     return tea
+
+
+def remove_tea(name: str) -> Tea:
+    name = name.strip().lower()
+    teas = load_user_teas()
+    if name not in teas:
+        if name in load_builtin_teas():
+            raise ValueError(f"{name} is a built-in tea and can't be removed.")
+        raise ValueError(f"No tea named {name}.")
+
+    removed = teas.pop(name)
+    save_user_teas(teas)
+    return removed

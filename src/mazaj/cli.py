@@ -12,6 +12,7 @@ from mazaj.teas import (
     load_builtin_teas,
     load_teas,
     load_user_teas,
+    remove_tea,
 )
 from mazaj.timer import countdown
 
@@ -102,6 +103,26 @@ def add(
         console.print(f"[green]Added[/green] {details} It replaces the built-in {tea.name}.")
     else:
         console.print(f"[green]Added[/green] {details}")
+
+
+@app.command()
+def remove(
+    name: Annotated[str, typer.Argument(help="Name of a tea you added.")],
+) -> None:
+    """Remove a tea you added."""
+    try:
+        tea = remove_tea(name)
+    except ValueError as error:
+        err_console.print(f"[red]{error}[/red]")
+        raise typer.Exit(code=1)
+
+    console.print(f"[green]Removed[/green] {tea.name}.")
+    builtin = load_builtin_teas().get(tea.name)
+    if builtin is not None:
+        console.print(
+            f"The built-in {tea.name} is back: "
+            f"{builtin.minutes:g} min at {builtin.temperature}°C."
+        )
 
 
 def run() -> None:

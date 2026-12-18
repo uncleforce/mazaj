@@ -7,6 +7,7 @@ from mazaj.teas import (
     get_tea,
     load_teas,
     load_user_teas,
+    remove_tea,
     save_user_teas,
 )
 
@@ -109,3 +110,27 @@ def test_broken_user_file_raises_tea_file_error(user_teas_file, content):
 def test_add_tea_saves_whole_minutes_as_int(user_teas_file):
     add_tea("mint", 4.0)
     assert '"minutes": 4,' in user_teas_file.read_text()
+
+
+def test_remove_tea_deletes_it():
+    add_tea("mint", 3)
+    add_tea("sage", 4)
+    assert remove_tea(" Mint ").name == "mint"
+    assert set(load_user_teas()) == {"sage"}
+
+
+def test_remove_override_brings_builtin_back():
+    add_tea("karak", 7)
+    remove_tea("karak")
+    assert get_tea("karak") == Tea(name="karak", minutes=5, temperature=100)
+
+
+def test_remove_builtin_tea_is_refused():
+    with pytest.raises(ValueError, match="built-in"):
+        remove_tea("black")
+    assert get_tea("black") is not None
+
+
+def test_remove_unknown_tea_is_refused():
+    with pytest.raises(ValueError, match="No tea named coffee"):
+        remove_tea("coffee")
