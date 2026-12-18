@@ -1,6 +1,9 @@
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from importlib import resources
+from pathlib import Path
+
+import typer
 
 
 @dataclass(frozen=True)
@@ -10,9 +13,35 @@ class Tea:
     temperature: int
 
 
-def load_teas() -> dict[str, Tea]:
-    text = resources.files("mazaj").joinpath("teas.json").read_text(encoding="utf-8")
+def user_teas_path() -> Path:
+    return Path(typer.get_app_dir("mazaj")) / "teas.json"
+
+
+def _parse(text: str) -> dict[str, Tea]:
     return {item["name"]: Tea(**item) for item in json.loads(text)}
+
+
+def load_builtin_teas() -> dict[str, Tea]:
+    text = resources.files("mazaj").joinpath("teas.json").read_text(encoding="utf-8")
+    return _parse(text)
+
+
+def load_user_teas() -> dict[str, Tea]:
+    path = user_teas_path()
+    if not path.exists():
+        return {}
+    return _parse(path.read_text(encoding="utf-8"))
+
+
+def save_user_teas(teas: dict[str, Tea]) -> None:
+    path = user_teas_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = [asdict(tea) for tea in teas.values()]
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def load_teas() -> dict[str, Tea]:
+    return {**load_builtin_teas(), **load_user_teas()}
 
 
 def get_tea(name: str) -> Tea | None:
