@@ -1,10 +1,10 @@
 # mazaj
 
-[العربية](README.ar.md) | English
+[العربية](https://github.com/uncleforce/mazaj/blob/main/README.ar.md) | English
 
 A tiny tea timer for your terminal.
 
-![mazaj demo](docs/images/demo.gif)
+![mazaj demo](https://raw.githubusercontent.com/uncleforce/mazaj/main/docs/images/demo.gif)
 
 ## Why mazaj?
 
@@ -191,4 +191,4 @@ A few things I'd like to add to mazaj:
 
 ## License
 
-mazaj is licensed under the [MIT License](LICENSE).
+mazaj is licensed under the [MIT License](https://github.com/uncleforce/mazaj/blob/main/LICENSE).
