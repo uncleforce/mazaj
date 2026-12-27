@@ -20,22 +20,16 @@
 
 تحتاج Python 3.10 او احدث
 
-يفضل تستخدم بيئة افتراضية (virtual environment) عشان تكون مكتبات المشروع منفصلة عن باقي مشاريعك
-
-انسخ المشروع وثبته
+اسهل طريقة تثبت فيها mazaj هي [pipx](https://pipx.pypa.io) لانها تخلي الامر يشتغل من اي Terminal
 
 ```bash
-git clone https://github.com/uncleforce/mazaj.git
-cd mazaj
-python3 -m venv .venv
-source .venv/bin/activate
-pip install .
+pipx install mazaj
 ```
 
-على Windows فعل البيئة الافتراضية باستخدام
+وتقدر تستخدم pip داخل بيئة افتراضية (virtual environment)
 
-```powershell
-.venv\Scripts\Activate.ps1
+```bash
+pip install mazaj
 ```
 
 بعد التثبيت جرب الامر هذا عشان تتاكد ان كل شيء اشتغل
@@ -43,8 +37,6 @@ pip install .
 ```bash
 mazaj --help
 ```
-
-انتبه ان امر `mazaj` يشتغل لما تكون البيئة الافتراضية مفعلة واذا فتحت Terminal جديد لازم تفعلها مرة ثانية
 
 ## طريقة الاستخدام (Usage)
 
@@ -157,7 +149,7 @@ mazaj remove mint
 - [ ] احصائيات التحضير باستخدام `mazaj stats`
 - [ ] مستويات مختلفة لقوة الشاي
 - [ ] دعم العربية والانجليزية
-- [ ] نشر المشروع على PyPI
+- [x] نشر المشروع على PyPI
 
 ## الرخصة (License)
 

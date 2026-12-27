@@ -23,20 +23,18 @@ break a little better.
 
 You'll need Python 3.10 or newer.
 
-Clone the repository, create a virtual environment, and install mazaj:
+The easiest way to install mazaj is with [pipx](https://pipx.pypa.io), so the
+command works in any terminal:
 
 ```bash
-git clone https://github.com/uncleforce/mazaj.git
-cd mazaj
-python3 -m venv .venv
-source .venv/bin/activate
-pip install .
+pipx install mazaj
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate` instead.
+You can also use pip inside a virtual environment:
 
-The `mazaj` command works while the virtual environment is active. If you open a
-new terminal, activate it again first.
+```bash
+pip install mazaj
+```
 
 To make sure everything works, run:
 
@@ -187,7 +185,7 @@ A few things I'd like to add to mazaj:
 - [ ] Show brewing statistics with `mazaj stats`
 - [ ] Support different tea strength levels
 - [ ] Support Arabic and English
-- [ ] Publish mazaj on PyPI
+- [x] Publish mazaj on PyPI
 
 ## License
 
