@@ -135,6 +135,24 @@ Your custom teas are saved locally:
 | Linux   | `~/.config/mazaj/teas.json`                     |
 | Windows | `%APPDATA%\mazaj\teas.json`                     |
 
+## Your tea stats
+
+mazaj counts every cup you finish. To see your numbers, run:
+
+```bash
+mazaj stats
+```
+
+You'll see how many cups you made today, this week, and in total, along with your
+favorite tea.
+
+- A cup counts when the timer finishes, so stopping it with `Ctrl+C` doesn't count.
+- Timers shorter than a minute don't count.
+- Weeks start on Sunday.
+
+Your history stays on your computer, in a file called `history.jsonl` in the same
+folder as your custom teas. Delete the file to start from zero.
+
 ## Notifications on macOS
 
 On macOS, notifications from mazaj appear under **Script Editor**.
@@ -182,7 +200,7 @@ vhs docs/demo.tape
 A few things I'd like to add to mazaj:
 
 - [x] Add custom teas with `mazaj add`
-- [ ] Show brewing statistics with `mazaj stats`
+- [x] Show brewing statistics with `mazaj stats`
 - [ ] Support different tea strength levels
 - [ ] Support Arabic and English
 - [x] Publish mazaj on PyPI
