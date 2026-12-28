@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 import typer
@@ -5,7 +6,7 @@ from rich.console import Console
 from rich.table import Table
 
 from mazaj.alerts import alert
-from mazaj.history import record_cup
+from mazaj.history import HistoryFileError, load_history, record_cup, summarize
 from mazaj.teas import (
     TeaFileError,
     add_tea,
@@ -146,10 +147,33 @@ def remove(
         )
 
 
+@app.command()
+def stats() -> None:
+    """Show how many cups you made."""
+    cups = load_history()
+    if not cups:
+        console.print("No cups yet. Make your first one with: mazaj start karak")
+        return
+
+    summary = summarize(cups, date.today())
+    label = "Favorite tea" if len(summary.favorites) == 1 else "Favorite teas"
+    console.print(f"Cups today: {summary.today}")
+    console.print(f"Cups this week: {summary.this_week}")
+    console.print(f"Cups in total: {summary.total}")
+    console.print(f"{label}: [bold]{', '.join(summary.favorites)}[/bold]")
+
+    table = Table(title="Your cups")
+    table.add_column("Tea", style="bold")
+    table.add_column("Cups", justify="right")
+    for tea, count in summary.by_tea:
+        table.add_row(tea, str(count))
+    console.print(table)
+
+
 def run() -> None:
     try:
         app()
-    except TeaFileError as error:
+    except (TeaFileError, HistoryFileError) as error:
         err_console.print(f"[red]{error}[/red]", soft_wrap=True)
         err_console.print("Fix the file or delete it to start over.")
         raise SystemExit(1)

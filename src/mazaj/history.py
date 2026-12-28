@@ -1,6 +1,7 @@
 import json
+from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import typer
@@ -12,6 +13,15 @@ MIN_SECONDS = 60
 class Cup:
     tea: str
     finished_at: datetime
+
+
+@dataclass(frozen=True)
+class Stats:
+    today: int
+    this_week: int
+    total: int
+    favorites: list[str]
+    by_tea: list[tuple[str, int]]
 
 
 class HistoryFileError(Exception):
@@ -47,3 +57,18 @@ def load_history() -> list[Cup]:
         ]
     except (ValueError, KeyError, TypeError) as error:
         raise HistoryFileError(f"Could not read your history file: {path}") from error
+
+
+def summarize(cups: list[Cup], today: date) -> Stats:
+    days = [cup.finished_at.date() for cup in cups]
+    sunday = today - timedelta(days=(today.weekday() + 1) % 7)
+    counts = Counter(cup.tea for cup in cups)
+    by_tea = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    most = by_tea[0][1] if by_tea else 0
+    return Stats(
+        today=days.count(today),
+        this_week=sum(sunday <= day <= today for day in days),
+        total=len(cups),
+        favorites=[tea for tea, count in by_tea if count == most],
+        by_tea=by_tea,
+    )

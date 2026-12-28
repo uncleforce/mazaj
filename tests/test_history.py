@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from mazaj.history import Cup, HistoryFileError, load_history, record_cup
+from mazaj.history import Cup, HistoryFileError, load_history, record_cup, summarize
 
 NOW = datetime(2026, 12, 28, 16, 30, tzinfo=timezone(timedelta(hours=3)))
 
@@ -44,3 +44,41 @@ def test_broken_history_raises_clear_error(history_file, content):
     history_file.write_text(content)
     with pytest.raises(HistoryFileError, match="Could not read your history file"):
         load_history()
+
+
+def _cup(tea, day, hour=12):
+    return Cup(tea=tea, finished_at=datetime(2026, 12, day, hour, tzinfo=NOW.tzinfo))
+
+
+def test_summarize_counts_today_week_and_total():
+    cups = [_cup("karak", 26), _cup("karak", 27), _cup("black", 28), _cup("karak", 28)]
+    stats = summarize(cups, date(2026, 12, 28))
+    assert (stats.today, stats.this_week, stats.total) == (2, 3, 4)
+
+
+@pytest.mark.parametrize("today, this_week", [(26, 1), (27, 1)])
+def test_week_starts_on_sunday(today, this_week):
+    cups = [_cup("karak", day) for day in (19, 26, 27) if day <= today]
+    assert summarize(cups, date(2026, 12, today)).this_week == this_week
+
+
+def test_late_night_cup_counts_for_its_own_day():
+    cups = [_cup("karak", 28, hour=1)]
+    assert summarize(cups, date(2026, 12, 28)).today == 1
+
+
+def test_summarize_sorts_teas_and_finds_favorite():
+    cups = [_cup("black", 28), _cup("karak", 28), _cup("karak", 28), _cup("green", 28)]
+    stats = summarize(cups, date(2026, 12, 28))
+    assert stats.by_tea == [("karak", 2), ("black", 1), ("green", 1)]
+    assert stats.favorites == ["karak"]
+
+
+def test_tied_teas_are_all_favorites():
+    stats = summarize([_cup("karak", 28), _cup("black", 28)], date(2026, 12, 28))
+    assert stats.favorites == ["black", "karak"]
+
+
+def test_summarize_empty_history():
+    stats = summarize([], date(2026, 12, 28))
+    assert (stats.total, stats.favorites, stats.by_tea) == (0, [], [])

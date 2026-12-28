@@ -191,3 +191,37 @@ def test_history_failure_does_not_stop_the_alert(monkeypatch, fake_timer):
     assert result.exit_code == 0
     assert "Could not save this cup" in result.output
     assert len(fake_timer["alert"]) == 1
+
+
+def test_stats_with_no_cups():
+    result = runner.invoke(cli.app, ["stats"])
+    assert result.exit_code == 0
+    assert "No cups yet" in result.output
+
+
+def test_stats_after_brewing(fake_timer):
+    for tea in ["karak", "karak", "black"]:
+        runner.invoke(cli.app, ["start", tea])
+    output = runner.invoke(cli.app, ["stats"]).output
+    assert "Cups today: 3" in output
+    assert "Cups this week: 3" in output
+    assert "Cups in total: 3" in output
+    assert "Favorite tea: karak" in output
+    assert "2" in _row(output, "karak")
+
+
+def test_stats_keeps_cups_of_removed_teas(fake_timer):
+    runner.invoke(cli.app, ["add", "mint", "3"])
+    runner.invoke(cli.app, ["start", "mint"])
+    runner.invoke(cli.app, ["remove", "mint"])
+    assert "mint" in runner.invoke(cli.app, ["stats"]).output
+
+
+def test_broken_history_shows_clear_error(history_file, monkeypatch, capsys):
+    history_file.parent.mkdir(parents=True)
+    history_file.write_text("not json")
+    monkeypatch.setattr("sys.argv", ["mazaj", "stats"])
+    with pytest.raises(SystemExit) as exit_info:
+        cli.run()
+    assert exit_info.value.code == 1
+    assert "Could not read your history file" in capsys.readouterr().err
