@@ -2,6 +2,7 @@ import pytest
 from typer.testing import CliRunner
 
 from mazaj import cli
+from mazaj.history import load_history
 
 runner = CliRunner()
 
@@ -160,3 +161,33 @@ def test_list_marks_your_teas():
     assert "replaces built-in" not in _row(output, "mint")
     assert "yours (replaces built-in)" in _row(output, "karak")
     assert "built-in" in _row(output, "green")
+
+
+def test_finished_brew_is_recorded(fake_timer):
+    runner.invoke(cli.app, ["start", "Karak"])
+    assert [cup.tea for cup in load_history()] == ["karak"]
+
+
+def test_short_brew_is_not_recorded(fake_timer):
+    runner.invoke(cli.app, ["start", "karak", "-m", "0.1"])
+    assert load_history() == []
+
+
+def test_stopped_brew_is_not_recorded(monkeypatch, fake_timer):
+    def interrupted_countdown(total_seconds, description, console=None):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "countdown", interrupted_countdown)
+    runner.invoke(cli.app, ["start", "karak"])
+    assert load_history() == []
+
+
+def test_history_failure_does_not_stop_the_alert(monkeypatch, fake_timer):
+    def broken_record(tea, seconds):
+        raise PermissionError
+
+    monkeypatch.setattr(cli, "record_cup", broken_record)
+    result = runner.invoke(cli.app, ["start", "karak"])
+    assert result.exit_code == 0
+    assert "Could not save this cup" in result.output
+    assert len(fake_timer["alert"]) == 1

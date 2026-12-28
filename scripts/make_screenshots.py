@@ -64,6 +64,7 @@ def shot_ready() -> None:
         total, desc, console=console, sleep=lambda _seconds: None
     )
     cli.alert = lambda title, message: None
+    cli.record_cup = lambda tea, seconds: False
     cli.start("karak", None)
     save(console, "ready.svg", "mazaj start karak")
 

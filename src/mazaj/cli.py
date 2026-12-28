@@ -5,6 +5,7 @@ from rich.console import Console
 from rich.table import Table
 
 from mazaj.alerts import alert
+from mazaj.history import record_cup
 from mazaj.teas import (
     TeaFileError,
     add_tea,
@@ -90,6 +91,10 @@ def start(
         raise typer.Exit(code=130)
 
     console.print(f"[green]Your {found.name} tea is ready! 🍵[/green]")
+    try:
+        record_cup(found.name, total_seconds)
+    except OSError:
+        err_console.print("[yellow]Could not save this cup to your history.[/yellow]")
     alert("mazaj", f"Your {found.name} tea is ready! 🍵")
 
 
